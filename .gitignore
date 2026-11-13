@@ -1,0 +1,14 @@
+# Generated build files
+/CoqMakefile
+/CoqMakefile.conf
+/.CoqMakefile.d
+
+# Rocq compilation outputs and caches
+*.vo
+*.vos
+*.vok
+*.glob
+.*.aux
+.lia.cache
+.nia.cache
+.coq-native/

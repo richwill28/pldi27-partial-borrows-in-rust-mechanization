@@ -1,0 +1,571 @@
+# Correspondence between the paper's LLBC, LLBC# and LLBC+ and the thesis
+# (thesis.toml).  Written by hand; correspond.py checks it against the rule
+# hierarchy (out/<semantics>.json) and thesis.toml.
+#
+# Decisions:
+# - Rows name rules as the paper and the thesis do.  A thesis statement rule
+#   of LLBC or LLBC+ is named by its unindexed form; its step index is in
+#   Fig. 11.6 or implicit (thesis.toml, step).
+# - Our auxiliaries get rows only when the paper shows them; the predicates the
+#   paper omits (rules2tex [omit]) spell out side conditions the thesis states
+#   inline, and get none.
+# - Box, reserved borrows, loops, copy and if-then-else are not in the paper's
+#   calculus: thesis-only rows, the feature as the reason.  `if` is a match on
+#   bool = unit + unit, which E-Match covers.
+# - The derived rules of Fig. 11.9 are left out.
+# - LLBC+ gets a full table, repeating the rows it shares with LLBC and LLBC#.
+#
+# Judgement level: each entry relates some of our definitions (Rocq names,
+# shared by the three semantics) to some thesis judgements (thesis.toml ids).
+# In each semantics, every definition the paper shows is in exactly one entry,
+# and every thesis judgement of that semantics in exactly one.  An empty side
+# is a definition or judgement with no counterpart; `note` says how the two differ, without the reason.
+
+[[judgement]]
+ours = ["place_address", "place_address_aux", "read", "read_at", "read_write"]
+thesis = ["read", "read_path", "write", "write_path"]
+note = "Ours computes an address, then reads or writes at it; the thesis follows the path while reading or writing."
+
+  [[judgement.row]]
+  ours = ["Place-Address", "Read-At", "Read", "Read-Write"]
+  thesis = ["Read", "Write"]
+  note = "Read: Place-Address, Read-At, Read. Write: Place-Address, Read-At, Read-Write."
+
+  [[judgement.row]]
+  ours = ["PA-Base"]
+  thesis = ["R-Base", "W-Base"]
+
+  [[judgement.row]]
+  ours = ["PA-Proj-Sum-Left"]
+  thesis = ["R-ProjSum-Left", "W-ProjSum-Left"]
+
+  [[judgement.row]]
+  ours = ["PA-Proj-Sum-Right"]
+  thesis = ["R-ProjSum-Right", "W-ProjSum-Right"]
+
+  [[judgement.row]]
+  ours = ["PA-Proj-Pair-Left"]
+  thesis = ["R-ProjPair-Left", "W-ProjPair-Left"]
+
+  [[judgement.row]]
+  ours = ["PA-Proj-Pair-Right"]
+  thesis = ["R-ProjPair-Right", "W-ProjPair-Right"]
+
+  [[judgement.row]]
+  ours = ["PA-SharedLoan"]
+  thesis = ["R-SharedLoan", "W-SharedLoan"]
+
+  [[judgement.row]]
+  ours = ["PA-Deref-MutBorrow"]
+  thesis = ["R-Deref-MutBorrow", "W-Deref-MutBorrow"]
+
+  [[judgement.row]]
+  ours = ["PA-Deref-SharedBorrow"]
+  thesis = ["R-Deref-SharedBorrow", "W-Deref-SharedBorrow"]
+
+[[judgement]]
+ours = ["fp_applies", "dp_applies", "state_get_va", "state_set_va", "state_updates", "val_updates",
+        "get_abs", "fp_inside_region_abs"]
+thesis = ["hole"]
+note = "The thesis writes these with its hole notation; ours defines them."
+
+[[judgement]]
+ours = ["push_anon"]
+thesis = ["anon"]
+note = "Ours: a list of anonymous values, without names."
+
+[[judgement]]
+ours = ["push_abs"]
+thesis = ["abs"]
+
+[[judgement]]
+ours = ["op_evals", "rv_evals", "shr_borrow_at"]
+thesis = ["rv"]
+note = "The thesis has one judgement for operands and rvalues; ours has two."
+
+  [[judgement.row]]
+  ours = ["E-Op"]
+  thesis = []
+  note = "Implicit in the thesis: an operand is an rvalue."
+
+  [[judgement.row]]
+  ours = ["E-Move"]
+  thesis = ["E-Move"]
+
+  [[judgement.row]]
+  ours = ["E-Pair"]
+  thesis = ["E-Pair"]
+
+  [[judgement.row]]
+  ours = ["E-Sum-Left"]
+  thesis = ["E-Sum-Left"]
+
+  [[judgement.row]]
+  ours = ["E-Sum-Right"]
+  thesis = ["E-Sum-Right"]
+
+  [[judgement.row]]
+  ours = ["E-Unit"]
+  thesis = []
+  note = "No thesis rule, though its grammar has the unit operand (Fig. 9.1)."
+
+  [[judgement.row]]
+  ours = ["E-MutBorrow"]
+  thesis = ["E-MutBorrow"]
+
+  [[judgement.row]]
+  sem = ["llbc"]
+  ours = ["E-SharedBorrow-Reuse", "E-SharedBorrow-Wrap"]
+  thesis = ["E-SharedBorrow"]
+  note = "The thesis has one rule; ours splits it by cases."
+
+  [[judgement.row]]
+  sem = ["sharp", "plus"]
+  ours = ["E-SharedBorrow-Reuse", "E-SharedBorrow", "Shared-Borrow-Wrap", "Shared-Borrow-Abs"]
+  thesis = ["E-SharedBorrow"]
+  note = "The thesis has one rule; ours splits it by where the value is: already shared, elsewhere, or under a shared loan held by a region abstraction (a new abstraction)."
+
+[[judgement]]
+ours = []
+thesis = ["copy"]
+note = "Not in the paper's calculus."
+
+[[judgement]]
+ours = ["stmt_evals", "stmt_evals_lifted", "unit_states", "non_unit", "call_evals",
+        "assign_evals", "assign_val_evals", "exit_fn", "exit_fn_lifted", "pop_frame"]
+thesis = ["stmt", "push_stack", "pop_stack"]
+note = "push_stack is inline in our E-Call, pop_stack is exit_fn and pop_frame; call_evals (LLBC#) and assign_evals, assign_val_evals hold the premises of E-Call and E-Assign."
+
+  [[judgement.row]]
+  ours = ["E-Step-Zero"]
+  thesis = ["E-Step-Zero"]
+
+  [[judgement.row]]
+  ours = ["E-Return"]
+  thesis = ["E-Return"]
+
+  [[judgement.row]]
+  ours = ["E-Panic"]
+  thesis = ["E-Panic"]
+
+  [[judgement.row]]
+  ours = ["E-Reorg"]
+  thesis = ["E-Reorg"]
+
+  [[judgement.row]]
+  sem = ["llbc"]
+  ours = ["E-Seq-Unit"]
+  thesis = ["E-Seq-Unit"]
+
+  [[judgement.row]]
+  sem = ["llbc"]
+  ours = ["E-Seq-Propagate"]
+  thesis = ["E-Seq-Propagate"]
+
+  [[judgement.row]]
+  sem = ["sharp"]
+  ours = ["E-Seq", "unit_states", "non_unit"]
+  thesis = ["E-Seq-Symbolic"]
+
+  [[judgement.row]]
+  sem = ["plus"]
+  ours = ["E-Seq", "unit_states", "non_unit"]
+  thesis = ["E-Seq-Unit", "E-Seq-Propagate", "E-Seq-Symbolic"]
+  note = "Ours: one rule over lists of results."
+
+  [[judgement.row]]
+  ours = ["E-Match-Left", "E-Match-Right"]
+  thesis = ["E-Match"]
+  note = "The thesis has one rule."
+
+  [[judgement.row]]
+  ours = ["E-Match-Symbolic", "E-Match-Symbolic-Shared"]
+  thesis = ["E-Match-Symbolic"]
+  note = "The thesis has one rule."
+
+  [[judgement.row]]
+  ours = ["E-Assign", "Assign-Evals", "Assign-Val-Evals"]
+  thesis = ["E-Assign"]
+
+  [[judgement.row]]
+  sem = ["llbc", "plus"]
+  ours = ["E-Call", "Exit-No-Fuel", "Exit-Panic", "Exit-Ret", "exit_fn_lifted", "Pop-Frame"]
+  thesis = ["E-Call", "E-PushStack", "E-PopStack"]
+  note = "The Exit-* rules are the three cases of E-Step-Call (Fig. 11.6)."
+
+  [[judgement.row]]
+  sem = ["sharp"]
+  ours = ["E-Call", "Call"]
+  thesis = ["E-Call-Symbolic"]
+
+  [[judgement.row]]
+  ours = ["E-Nil"]
+  thesis = []
+  note = "No thesis rule, though its grammar has the empty statement (Fig. 9.1)."
+
+[[judgement]]
+ours = ["env_reorg", "give_back", "end_elem", "end_abstraction"]
+thesis = ["reorg"]
+note = "give_back and end_elem are inline in the thesis's Reorg-End-* rules."
+
+  [[judgement.row]]
+  sem = ["llbc"]
+  ours = ["Reorg-End-MutBorrow"]
+  thesis = ["Reorg-End-MutBorrow"]
+
+  [[judgement.row]]
+  sem = ["sharp"]
+  ours = ["Reorg-End-MutBorrow"]
+  thesis = ["Reorg-End-MutBorrow#"]
+
+  [[judgement.row]]
+  sem = ["plus"]
+  ours = ["Reorg-End-MutBorrow"]
+  thesis = ["Reorg-End-MutBorrow", "Reorg-End-MutBorrow#"]
+  note = "Ours is the LLBC# rule."
+
+  [[judgement.row]]
+  sem = ["llbc"]
+  ours = ["Reorg-End-SharedBorrow"]
+  thesis = ["Reorg-End-SharedReservedBorrow"]
+  note = "The thesis's rule also ends reserved borrows."
+
+  [[judgement.row]]
+  sem = ["sharp"]
+  ours = ["Reorg-End-SharedBorrow"]
+  thesis = ["Reorg-End-SharedReservedBorrow#"]
+  note = "The thesis's rule also ends reserved borrows."
+
+  [[judgement.row]]
+  sem = ["plus"]
+  ours = ["Reorg-End-SharedBorrow"]
+  thesis = ["Reorg-End-SharedReservedBorrow", "Reorg-End-SharedReservedBorrow#"]
+  note = "Ours is the LLBC# rule; the thesis's rules also end reserved borrows."
+
+  [[judgement.row]]
+  ours = ["Reorg-End-SharedLoan"]
+  thesis = ["Reorg-End-SharedLoan"]
+
+  [[judgement.row]]
+  ours = ["Give-Back-In-Place", "Give-Back-Abs"]
+  thesis = []
+  note = "The thesis writes the value in place wherever the loan is; ours drops a loan held by an abstraction, with its value, which must hold no location."
+
+  [[judgement.row]]
+  ours = ["Reorg-End-Abstraction", "End-Abs", "End-Elem-Shared", "End-Elem-Mut"]
+  thesis = ["Reorg-End-Abstraction"]
+  note = "The thesis has one rule, which also drops elements holding no loan or borrow."
+
+  # Several steps are a chain of E-Reorg, each taking one step and evaluating
+  # the statement from its result, so a composed step adds no run.
+  [[judgement.row]]
+  ours = []
+  thesis = ["Reorg-None", "Reorg-Seq"]
+  note = "Ours: one reorganisation step per E-Reorg."
+
+  [[judgement.row]]
+  ours = []
+  thesis = ["Reorg-SymbolicPair"]
+  note = "Ours has no symbolic value of pair type."
+
+[[judgement]]
+ours = ["inst_sig"]
+thesis = ["inst_sig"]
+note = "Ours has one region; the thesis a vector of regions ρ⃗."
+
+  [[judgement.row]]
+  ours = ["Inst-Sig"]
+  thesis = ["InstSig"]
+
+[[judgement]]
+ours = ["proj_input"]
+thesis = ["proj_input"]
+note = "Ours has one region; the thesis a vector of regions ρ⃗."
+
+  [[judgement.row]]
+  ours = ["Proj-Input-Ignore"]
+  thesis = ["ProjInput-Ignore"]
+
+  [[judgement.row]]
+  ours = ["Proj-Input-Pair"]
+  thesis = ["ProjInput-Pair"]
+
+  [[judgement.row]]
+  ours = ["Proj-Input-MutBorrow"]
+  thesis = ["ProjInput-Mut"]
+
+  [[judgement.row]]
+  ours = ["Proj-Input-SharedBorrow"]
+  thesis = ["ProjInput-Shared"]
+
+[[judgement]]
+ours = ["proj_output", "val_abs_disjoint"]
+thesis = ["proj_output"]
+note = "Ours has one region; the thesis a vector of regions ρ⃗."
+
+  [[judgement.row]]
+  ours = ["Proj-Output-Symbolic"]
+  thesis = ["ProjOutput-Symbolic"]
+
+  [[judgement.row]]
+  ours = ["Proj-Output-Pair", "val_abs_disjoint"]
+  thesis = ["ProjOutput-Pair"]
+  note = "Ours asks the two halves for distinct labels; the thesis asks each label fresh."
+
+  [[judgement.row]]
+  ours = ["Proj-Output-Shared"]
+  thesis = ["ProjOutput-Shared"]
+
+  [[judgement.row]]
+  ours = ["Proj-Output-Mut"]
+  thesis = ["ProjOutput-Mut"]
+
+[[judgement]]
+ours = ["le_sharp", "le1", "abs_covers", "replace_values", "replace_values_at",
+        "relabel_state", "relabel_val", "ren", "map_state", "map_frame"]
+thesis = ["le"]
+note = "le_sharp is the closure of le1; the relabelling is for Le-Rename."
+
+  [[judgement.row]]
+  ours = ["le_sharp"]
+  thesis = []
+  note = "The thesis takes the closure in its text (§11.3.2, p. 204)."
+
+  [[judgement.row]]
+  ours = ["Le-To-Symbolic"]
+  thesis = ["Le-ToSymbolic"]
+  note = "Ours: not for a value of pair type."
+
+  [[judgement.row]]
+  ours = ["Le-To-Abs"]
+  thesis = ["Le-ToAbs"]
+  note = "Ours: a shared loan only with a location-free content."
+
+  [[judgement.row]]
+  ours = ["Le-Move-Value"]
+  thesis = ["Le-MoveValue"]
+  note = "Ours: the path passes no mutable borrow, shared loan or region abstraction, and not for a value of pair type."
+
+  [[judgement.row]]
+  ours = ["Le-Merge-Abs"]
+  thesis = ["Le-MergeAbs"]
+
+  [[judgement.row]]
+  ours = ["Le-Reborrow-MutBorrow"]
+  thesis = ["Le-Reborrow-MutBorrow"]
+
+  [[judgement.row]]
+  ours = ["Le-End-SharedLoan-Abs"]
+  thesis = ["Le-Abs-End-SharedLoan"]
+  note = "Ours: the label absent from the result, and the loan element dropped with its content."
+
+  [[judgement.row]]
+  ours = ["Le-End-SharedLoan-Inner"]
+  thesis = []
+  note = "Ours only: a loan under a shared loan, outside region abstractions."
+
+  [[judgement.row]]
+  ours = ["Le-Reborrow-SharedBorrow"]
+  thesis = ["Le-Reborrow-SharedBorrow"]
+  note = "Ours mints the loan on strip_outer_loans v; the thesis on σ."
+
+  [[judgement.row]]
+  sem = ["plus"]
+  ours = ["Le-Anon-Value"]
+  thesis = ["Le-AnonValue"]
+  note = "Ours has the thesis's conclusion only."
+
+  [[judgement.row]]
+  sem = ["sharp"]
+  ours = []
+  thesis = ["Le-AnonValue"]
+  note = "Not in our LLBC#."
+
+  [[judgement.row]]
+  sem = ["plus"]
+  ours = ["Le-Fresh-SharedBorrow"]
+  thesis = ["Le-Fresh-SharedBorrow"]
+
+  [[judgement.row]]
+  sem = ["sharp"]
+  ours = []
+  thesis = ["Le-Fresh-SharedBorrow"]
+  note = "Not in our LLBC#."
+
+  [[judgement.row]]
+  sem = ["plus"]
+  ours = ["Le-Rename-Shared", "Le-Rename-Mut", "relabel_state", "relabel_val", "ren", "map_state", "map_frame"]
+  thesis = ["Le-Subst"]
+  note = "HLPL+ only in the thesis; ours only for a label whose loan is present."
+
+  [[judgement.row]]
+  ours = ["Le-Abs-Drop-Covered-Borrow"]
+  thesis = []
+
+  [[judgement.row]]
+  ours = ["Le-Perm-Abs", "Le-Perm-In-Abs", "Le-Perm-Anons"]
+  thesis = []
+  note = "The thesis's states and abstractions are unordered; ours are lists."
+
+  [[judgement.row]]
+  sem = ["plus"]
+  ours = ["Le-Empty-Abs"]
+  thesis = []
+  note = "The converse of the thesis's Le-ClearAbs."
+
+  # Nothing applies it: an empty abstraction is ended by Reorg-End-Abstraction
+  # on either side.
+  [[judgement.row]]
+  ours = []
+  thesis = ["Le-ClearAbs"]
+  note = "Not in ours."
+
+  # Nothing leaves a location-free element in an abstraction: every element
+  # builder puts a location at the top of each element, and give_back drops a
+  # loan element together with its content.
+  [[judgement.row]]
+  ours = []
+  thesis = ["Le-Abs-ClearValue"]
+  note = "Not in ours."
+
+  # Not needed for soundness, and no example needs it.  The thesis applies it in
+  # Lemma 16 (p. 372) when the right ends a shared borrow that
+  # Le-Reborrow-SharedBorrow retargeted; here a duplicate shared borrow inside
+  # an abstraction stays until the abstraction ends.
+  [[judgement.row]]
+  ours = []
+  thesis = ["Le-Abs-End-DupSharedBorrow"]
+  note = "Not in ours."
+
+  # The thesis uses them only to relate each branch to the join at a loop
+  # (Lemma 24, p. 389); loops are not formalized.
+  [[judgement.row]]
+  ours = []
+  thesis = ["Le-Fresh-MutLoan", "Le-Fresh-SharedLoan"]
+  note = "Not in ours; the thesis uses them at loop joins."
+
+  # No rule builds a compound abstraction element, so nothing applies them, and
+  # they break the thesis's Lemma 16 (notes/LEMMA16_COUNTEREXAMPLES.md,
+  # counterexample 2).
+  [[judgement.row]]
+  ours = []
+  thesis = ["Le-Abs-DeconstructPair", "Le-Abs-DeconstructSum"]
+  note = "Not in ours."
+
+  # Nothing applies it.
+  [[judgement.row]]
+  ours = []
+  thesis = ["Le-Reborrow-SharedLoan"]
+  note = "Not in ours."
+
+[[judgement]]
+ours = ["to_abs"]
+thesis = ["to_abs"]
+
+  [[judgement.row]]
+  ours = ["To-Abs-Empty"]
+  thesis = ["ToAbs-Empty"]
+
+  [[judgement.row]]
+  ours = ["To-Abs-Left", "To-Abs-Right"]
+  thesis = ["ToAbs-Sum"]
+
+  [[judgement.row]]
+  ours = ["To-Abs-MutLoan"]
+  thesis = ["ToAbs-MutLoan"]
+
+  [[judgement.row]]
+  ours = ["To-Abs-SharedLoan"]
+  thesis = ["ToAbs-SharedLoan"]
+
+  [[judgement.row]]
+  ours = ["To-Abs-Pair"]
+  thesis = ["ToAbs-Pair"]
+
+  [[judgement.row]]
+  ours = ["To-Abs-SharedBorrow"]
+  thesis = ["ToAbs-SharedBorrow"]
+
+  [[judgement.row]]
+  ours = ["To-Abs-MutBorrow"]
+  thesis = ["ToAbs-MutBorrow"]
+
+[[judgement]]
+ours = ["merge_abs"]
+thesis = ["merge"]
+
+  [[judgement.row]]
+  ours = ["Merge-Abs-Union"]
+  thesis = ["MergeAbs-Union"]
+
+  [[judgement.row]]
+  ours = ["Merge-Abs-Mut"]
+  thesis = ["MergeAbs-Mut"]
+
+  [[judgement.row]]
+  ours = ["Merge-Abs-Shared"]
+  thesis = ["MergeAbs-Shared"]
+
+[[judgement]]
+ours = ["borrow_checks", "fn_res_refines_state"]
+thesis = ["borrow_checks"]
+
+  [[judgement.row]]
+  ours = ["borrow_checks", "fn_res_refines_state"]
+  thesis = ["borrow_checks"]
+
+[[judgement]]
+ours = ["fn_init_end_states", "inst_arg"]
+thesis = ["init", "final"]
+note = "Ours has one region; the thesis a vector of regions ρ⃗. inst_arg is what init and final share."
+
+  [[judgement.row]]
+  ours = ["Fn-Init-End-States", "Inst-Arg"]
+  thesis = ["Init", "Final"]
+
+[[judgement]]
+ours = ["init_extern", "abs_disjoint"]
+thesis = ["init_extern"]
+note = "Ours has one region; the thesis a vector of regions ρ⃗."
+
+  [[judgement.row]]
+  ours = ["Init-Extern-Symbolic"]
+  thesis = ["InitExtern-Symbolic"]
+
+  [[judgement.row]]
+  ours = ["Init-Extern-Pair", "abs_disjoint"]
+  thesis = ["InitExtern-Pair"]
+  note = "Ours asks the two halves for distinct labels; the thesis asks each label fresh."
+
+  [[judgement.row]]
+  ours = ["Init-Extern-Shared"]
+  thesis = ["InitExtern-Shared"]
+
+  [[judgement.row]]
+  ours = ["Init-Extern-Mut"]
+  thesis = ["InitExtern-Mut"]
+
+[[judgement]]
+ours = ["ty_of", "val_ty"]
+thesis = ["typed"]
+note = "The thesis gives no rules for it; ours defines it."
+
+[[judgement]]
+ours = ["has_outer_loan"]
+thesis = ["outer_loans"]
+note = "Defined in the thesis's text (§9.4.2, p. 166); ours as two rules."
+
+[[judgement]]
+ours = ["bot_of"]
+thesis = ["bot"]
+note = "Ours is a tree: no bottom of pair type."
+
+[[judgement]]
+ours = ["sym_of"]
+thesis = ["sym"]
+note = "Ours is a tree: no symbolic value of pair type."
+
+[[judgement]]
+ours = ["strip_outer_loans"]
+thesis = []
+note = "Ours only; Le-Reborrow-SharedBorrow uses it."

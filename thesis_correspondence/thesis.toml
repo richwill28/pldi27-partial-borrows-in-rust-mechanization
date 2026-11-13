@@ -1,0 +1,438 @@
+# The judgements and rules of Son Ho's thesis, Formal Verification of Rust
+# Programs by Functional Translation (PSL, 2024; HAL tel-05004605), transcribed
+# from its figures.  Pages are the printed ones (PDF page = printed + 21).
+#
+# A judgement: id, its name in the tables, its symbol, the group it is drawn in (the groups of
+# groups.toml), and its rules in figure order.  A rule: its thesis name, figure,
+# page, the judgements its premises use, and
+#   only     "LLBC", "LLBC#" or "HLPL+" when the figure marks it so;
+#   sem      the semantics it belongs to, from the markings and the text:
+#            ch. 9 rules are LLBC and LLBC# unless marked LLBC only; Fig. 10.2-10.5
+#            (repeated as 11.7) are LLBC#; LLBC+ is the union of LLBC and LLBC#
+#            without E-Call-Symbolic (p. 203); the refinement is on LLBC+ states
+#            and LLBC# borrow checking uses it;
+#   feature  a construct the paper's calculus leaves out: box, reserved (two-phase
+#            borrows), loop, if (if-then-else on a boolean operand), copy;
+#   derived  true for the derived rules of Fig. 11.9;
+#   note     a reading of the thesis the transcription relies on;
+#   step     for a statement rule of LLBC or LLBC+, its step index: "11.6" when
+#            Fig. 11.6 (p. 200) gives the step-indexed rule (E-Step-Return for
+#            E-Return, ...; E-Step-Zero has no unindexed form), "implicit" when the
+#            thesis leaves it to the reader.  Mapped to the unindexed rule.
+
+# A notation: a judgement with notation = true, its sem, its short formula in LaTeX (tex), the figure
+# (fig) or, for one defined in the text, the section (sec) and page that define it, and no rules; the
+# thesis writes it inside other rules' premises and conclusions.
+
+[thesis]
+url = "https://theses.hal.science/tel-05004605"
+sha256 = "fd81cdb5ded20dfd551a51b80b56b7e35382991887234523687503d26d130226"
+page_offset = 21
+
+# ------------------------------------------------------------------ state
+
+[[judgement]]
+id = "hole"
+name = "hole notation"
+tex = "$\\Omega[.]$, $V[.]$"
+symbol = "Ω[.], V[.]"
+title = "a state or value with a hole; its side conditions (hole not inside a borrowed value, ...)"
+group = "state"
+notation = true
+sec = "9.5"
+page = 170
+sem = ["llbc", "sharp", "plus"]
+rules = []
+
+[[judgement]]
+id = "typed"
+name = "typing notation"
+tex = "$v : \\tau$"
+symbol = "v : τ"
+title = "a value has a type; used inline (W-Base, E-Assign, ...), never defined in the thesis"
+group = "state"
+notation = true
+fig = "9.4"
+page = 162
+sem = ["llbc", "sharp", "plus"]
+rules = []
+
+[[judgement]]
+id = "bot"
+name = "bottom value"
+tex = "$\\bot$"
+symbol = "⊥"
+title = "the bottom value, one value of any type"
+group = "state"
+notation = true
+fig = "9.2"
+page = 160
+sem = ["llbc", "sharp", "plus"]
+rules = []
+
+[[judgement]]
+id = "sym"
+name = "symbolic value"
+tex = "$\\sigma : \\tau$"
+symbol = "σ : τ"
+title = "a symbolic value, one value of any type"
+group = "state"
+notation = true
+fig = "10.1"
+page = 178
+sem = ["sharp", "plus"]
+rules = []
+
+[[judgement]]
+id = "outer_loans"
+name = "no outer loans (inline condition)"
+tex = "no outer loans in $v$"
+symbol = "no outer loans in v"
+title = "a value has no loan outside a borrow; defined in the text after E-Assign"
+group = "state"
+notation = true
+sec = "9.4.2"
+page = 166
+sem = ["llbc", "sharp", "plus"]
+rules = []
+
+[[judgement]]
+id = "anon"
+name = "anonymous binding"
+tex = "$\\Omega, \\_ \\to v$"
+symbol = "Ω, _ → v"
+title = "adding an anonymous value to a state"
+group = "state"
+notation = true
+fig = "9.2"
+page = 160
+sem = ["llbc", "sharp", "plus"]
+rules = []
+
+[[judgement]]
+id = "abs"
+name = "region abstraction in a state"
+tex = "$\\Omega, A$"
+symbol = "Ω, A"
+title = "adding a region abstraction to a state"
+group = "state"
+notation = true
+fig = "10.1"
+page = 178
+sem = ["sharp", "plus"]
+rules = []
+
+# ------------------------------------------------------------------ places
+
+[[judgement]]
+id = "read"
+name = "read"
+symbol = "⊢ Ω(p) ⇒ᵏ v"
+title = "reading a place"
+group = "places"
+rules = [
+  { name = "Read", fig = "9.3", page = 161, uses = ["read_path"], sem = ["llbc", "sharp", "plus"] },
+]
+
+[[judgement]]
+id = "read_path"
+name = "read along a path"
+symbol = "Ω ⊢ P(v) ⇒ᵏ v′"
+title = "following a path into a value, reading"
+group = "places"
+rules = [
+  { name = "R-Base", fig = "9.3", page = 161, uses = [], sem = ["llbc", "sharp", "plus"] },
+  { name = "R-ProjSum-Left", fig = "9.3", page = 161, uses = ["read_path"], sem = ["llbc", "sharp", "plus"] },
+  { name = "R-ProjSum-Right", fig = "9.3", page = 161, uses = ["read_path"], sem = ["llbc", "sharp", "plus"] },
+  { name = "R-ProjPair-Left", fig = "9.3", page = 161, uses = ["read_path"], sem = ["llbc", "sharp", "plus"] },
+  { name = "R-ProjPair-Right", fig = "9.3", page = 161, uses = ["read_path"], sem = ["llbc", "sharp", "plus"] },
+  { name = "R-SharedLoan", fig = "9.3", page = 161, uses = ["read_path"], sem = ["llbc", "sharp", "plus"] },
+  { name = "R-Deref-Box", fig = "9.3", page = 161, uses = ["read_path"], sem = ["llbc", "sharp", "plus"], feature = "box" },
+  { name = "R-Deref-SharedBorrow", fig = "9.3", page = 161, uses = ["read_path"], sem = ["llbc", "sharp", "plus"] },
+  { name = "R-Deref-MutBorrow", fig = "9.3", page = 161, uses = ["read_path"], sem = ["llbc", "sharp", "plus"] },
+]
+
+[[judgement]]
+id = "write"
+name = "write"
+symbol = "⊢ Ω[p ← v] ⇒ᵏ Ω′"
+title = "writing a place"
+group = "places"
+rules = [
+  { name = "Write", fig = "9.4", page = 162, uses = ["write_path"], sem = ["llbc", "sharp", "plus"] },
+]
+
+[[judgement]]
+id = "write_path"
+name = "write along a path"
+symbol = "Ω ⊢ P(v) ← w ⇒ᵏ (v′, Ω′)"
+title = "following a path into a value, writing"
+group = "places"
+rules = [
+  { name = "W-Base", fig = "9.4", page = 162, uses = [], sem = ["llbc", "sharp", "plus"] },
+  { name = "W-ProjSum-Left", fig = "9.4", page = 162, uses = ["write_path"], sem = ["llbc", "sharp", "plus"] },
+  { name = "W-ProjSum-Right", fig = "9.4", page = 162, uses = ["write_path"], sem = ["llbc", "sharp", "plus"] },
+  { name = "W-ProjPair-Left", fig = "9.4", page = 162, uses = ["write_path"], sem = ["llbc", "sharp", "plus"] },
+  { name = "W-ProjPair-Right", fig = "9.4", page = 162, uses = ["write_path"], sem = ["llbc", "sharp", "plus"] },
+  { name = "W-SharedLoan", fig = "9.4", page = 162, uses = ["write_path"], sem = ["llbc", "sharp", "plus"] },
+  { name = "W-Deref-Box", fig = "9.4", page = 162, uses = ["write_path"], sem = ["llbc", "sharp", "plus"], feature = "box" },
+  { name = "W-Deref-SharedBorrow", fig = "9.4", page = 162, uses = ["write_path"], sem = ["llbc", "sharp", "plus"] },
+  { name = "W-Deref-MutBorrow", fig = "9.4", page = 162, uses = ["write_path"], sem = ["llbc", "sharp", "plus"] },
+]
+
+# ---------------------------------------------------------------- operands
+
+[[judgement]]
+id = "rv"
+name = "rvalue evaluation"
+symbol = "Ω ⊢ rv ⇓ (v, Ω′)"
+title = "evaluating an rvalue or an operand"
+group = "rvalues"
+rules = [
+  { name = "E-MutBorrow", fig = "9.5", page = 164, uses = ["read", "write"], only = "LLBC", sem = ["llbc", "sharp", "plus"], note = "marked LLBC only; LLBC# uses the same rule, implicitly" },
+  { name = "E-SharedBorrow", fig = "9.5", page = 164, uses = ["read", "write"], only = "LLBC", sem = ["llbc", "sharp", "plus"], note = "marked LLBC only; LLBC# uses the same rule, implicitly" },
+  { name = "E-ReservedBorrow", fig = "9.5", page = 164, uses = ["read", "write"], only = "LLBC", sem = ["llbc", "plus"], feature = "reserved" },
+  { name = "E-Move", fig = "9.5", page = 164, uses = ["read", "write"], sem = ["llbc", "sharp", "plus"] },
+  { name = "E-Copy", fig = "9.5", page = 164, uses = ["read", "copy"], sem = ["llbc", "sharp", "plus"], feature = "copy" },
+  { name = "E-Pair", fig = "9.5", page = 164, uses = ["rv"], sem = ["llbc", "sharp", "plus"] },
+  { name = "E-Sum-Left", fig = "9.5", page = 164, uses = ["rv"], sem = ["llbc", "sharp", "plus"] },
+  { name = "E-Sum-Right", fig = "9.5", page = 164, uses = ["rv"], sem = ["llbc", "sharp", "plus"] },
+]
+
+[[judgement]]
+id = "copy"
+name = "copy"
+symbol = "⊢ copy v = v′"
+title = "copying a value"
+group = "rvalues"
+rules = [
+  { name = "Copy-SharedBorrow", fig = "9.6", page = 165, uses = [], sem = ["llbc", "sharp", "plus"], feature = "copy" },
+  { name = "Copy-SharedLoan", fig = "9.6", page = 165, uses = ["copy"], sem = ["llbc", "sharp", "plus"], feature = "copy" },
+  { name = "Copy-Scalar", fig = "9.6", page = 165, uses = [], sem = ["llbc", "sharp", "plus"], feature = "copy" },
+  { name = "Copy-Sum", fig = "9.6", page = 165, uses = ["copy"], sem = ["llbc", "sharp", "plus"], feature = "copy" },
+  { name = "Copy-Pair", fig = "9.6", page = 165, uses = ["copy"], sem = ["llbc", "sharp", "plus"], feature = "copy" },
+  { name = "Copy-Symbolic", fig = "10.2", page = 179, uses = [], sem = ["sharp", "plus"], feature = "copy" },
+]
+
+# -------------------------------------------------------------- statements
+
+[[judgement]]
+id = "stmt"
+name = "statement evaluation"
+symbol = "Ω ⊢ s ⇝ (r, Ω′)  /  Ω ⊢ s ⇝ S#  /  Ω ⊢ s ⇝ₙ res"
+title = "evaluating a statement (concrete, symbolic, step-indexed)"
+group = "statements"
+rules = [
+  { name = "E-Reorg", fig = "9.7", page = 166, uses = ["reorg", "stmt"], sem = ["llbc", "sharp", "plus"], step = "implicit" },
+  { name = "E-Return", fig = "9.7", page = 166, uses = [], sem = ["llbc", "sharp", "plus"], step = "11.6" },
+  { name = "E-Panic", fig = "9.7", page = 166, uses = [], sem = ["llbc", "sharp", "plus"], step = "implicit" },
+  { name = "E-Seq-Unit", fig = "9.7", page = 166, uses = ["stmt"], sem = ["llbc", "plus"], note = "LLBC# sequences with E-Seq-Symbolic (p. 178)", step = "11.6" },
+  { name = "E-Break", fig = "9.7", page = 166, uses = [], sem = ["llbc", "sharp", "plus"], feature = "loop", step = "implicit" },
+  { name = "E-Continue", fig = "9.7", page = 166, uses = [], sem = ["llbc", "sharp", "plus"], feature = "loop", step = "implicit" },
+  { name = "E-Seq-Propagate", fig = "9.7", page = 166, uses = ["stmt"], sem = ["llbc", "plus"], note = "LLBC# sequences with E-Seq-Symbolic (p. 178)", step = "implicit" },
+  { name = "E-IfThenElse-T", fig = "9.7", page = 166, uses = ["rv", "stmt"], sem = ["llbc", "plus"], feature = "if", step = "implicit" },
+  { name = "E-IfThenElse-F", fig = "9.7", page = 166, uses = ["rv", "stmt"], sem = ["llbc", "plus"], feature = "if", step = "implicit" },
+  { name = "E-Match", fig = "9.7", page = 166, uses = ["read", "stmt"], sem = ["llbc", "sharp", "plus"], step = "implicit" },
+  { name = "E-Assign", fig = "9.7", page = 166, uses = ["rv", "read", "write"], only = "LLBC", sem = ["llbc", "sharp", "plus"], note = "marked LLBC only; LLBC# uses the same rule, implicitly", step = "implicit" },
+  { name = "E-Box-New", fig = "9.7", page = 166, uses = ["rv"], only = "LLBC", sem = ["llbc", "plus"], feature = "box", step = "implicit" },
+  { name = "E-Box-Free", fig = "9.7", page = 166, uses = ["read", "rv", "write"], sem = ["llbc", "sharp", "plus"], feature = "box", step = "implicit" },
+  { name = "E-Call", fig = "9.8", page = 168, uses = ["rv", "push_stack", "stmt", "pop_stack"], sem = ["llbc", "plus"], step = "11.6" },
+  { name = "E-Loop-Break-Inner", fig = "9.9", page = 168, uses = ["stmt"], sem = ["llbc", "sharp", "plus"], feature = "loop", step = "implicit" },
+  { name = "E-Loop-Break-Outer", fig = "9.9", page = 168, uses = ["stmt"], sem = ["llbc", "sharp", "plus"], feature = "loop", step = "implicit" },
+  { name = "E-Loop-Continue-Inner", fig = "9.9", page = 168, uses = ["stmt"], sem = ["llbc", "sharp", "plus"], feature = "loop", step = "11.6" },
+  { name = "E-Loop-Continue-Outer", fig = "9.9", page = 168, uses = ["stmt"], sem = ["llbc", "sharp", "plus"], feature = "loop", step = "implicit" },
+  { name = "E-Loop-Panic", fig = "9.9", page = 168, uses = ["stmt"], sem = ["llbc", "sharp", "plus"], feature = "loop", step = "implicit" },
+  { name = "E-Loop-Return", fig = "9.9", page = 168, uses = ["stmt"], sem = ["llbc", "sharp", "plus"], feature = "loop", step = "implicit" },
+  { name = "E-IfThenElse-Symbolic", fig = "10.2", page = 179, uses = ["rv", "stmt"], sem = ["sharp", "plus"], feature = "if", step = "implicit" },
+  { name = "E-Match-Symbolic", fig = "10.2", page = 179, uses = ["read", "stmt"], sem = ["sharp", "plus"], step = "implicit" },
+  { name = "E-Seq-Symbolic", fig = "10.2", page = 179, uses = ["stmt"], sem = ["sharp", "plus"], step = "implicit" },
+  { name = "E-Call-Symbolic", fig = "10.3", page = 181, uses = ["rv", "inst_sig", "stmt"], only = "LLBC#", sem = ["sharp"] },
+  { name = "E-Step-Zero", fig = "11.6", page = 200, uses = [], sem = ["llbc", "plus"], step = "11.6" },
+]
+
+[[judgement]]
+id = "push_stack"
+name = "push_stack"
+symbol = "⊢ push_stack [x → v] Ω = Ω′"
+title = "pushing a frame"
+group = "statements"
+rules = [
+  { name = "E-PushStack", fig = "9.8", page = 168, uses = [], sem = ["llbc", "plus"] },
+]
+
+[[judgement]]
+id = "pop_stack"
+name = "pop_stack"
+symbol = "⊢ pop_stack Ω = (v, Ω′)"
+title = "popping a frame"
+group = "statements"
+rules = [
+  { name = "E-PopStack", fig = "9.8", page = 168, uses = ["stmt"], sem = ["llbc", "plus"] },
+]
+
+# ---------------------------------------------------------- reorganisation
+
+[[judgement]]
+id = "reorg"
+name = "reorganisation"
+symbol = "Ω ↪ Ω′"
+title = "reorganising a state"
+group = "reorganisation"
+rules = [
+  { name = "Reorg-End-MutBorrow", fig = "9.10", page = 169, uses = [], only = "LLBC", sem = ["llbc", "plus"] },
+  { name = "Reorg-End-SharedReservedBorrow", fig = "9.10", page = 169, uses = [], only = "LLBC", sem = ["llbc", "plus"] },
+  { name = "Reorg-End-SharedLoan", fig = "9.10", page = 169, uses = [], sem = ["llbc", "sharp", "plus"] },
+  { name = "Reorg-Activate-Reserved", fig = "9.10", page = 169, uses = [], only = "LLBC", sem = ["llbc", "plus"], feature = "reserved" },
+  { name = "Reorg-Seq", fig = "9.10", page = 169, uses = ["reorg"], sem = ["llbc", "sharp", "plus"] },
+  { name = "Reorg-None", fig = "9.10", page = 169, uses = [], sem = ["llbc", "sharp", "plus"] },
+  { name = "Reorg-End-MutBorrow#", fig = "10.2", page = 179, uses = [], sem = ["sharp", "plus"] },
+  { name = "Reorg-End-SharedReservedBorrow#", fig = "10.2", page = 179, uses = [], sem = ["sharp", "plus"] },
+  { name = "Reorg-End-Abstraction", fig = "10.2", page = 179, uses = [], sem = ["sharp", "plus"] },
+  { name = "Reorg-SymbolicBox", fig = "10.2", page = 179, uses = [], sem = ["sharp", "plus"], feature = "box" },
+  { name = "Reorg-SymbolicPair", fig = "10.2", page = 179, uses = [], sem = ["sharp", "plus"] },
+]
+
+# ------------------------------------------------------------------- calls
+
+[[judgement]]
+id = "inst_sig"
+name = "inst_sig"
+symbol = "inst_sig (Ω, ρ⃗, v⃗, τ) = A⃗_sig(ρ), v_out"
+title = "instantiating a signature at a call"
+group = "calls"
+rules = [
+  { name = "InstSig", fig = "10.3", page = 181, uses = ["proj_input", "proj_output"], sem = ["sharp"] },
+]
+
+[[judgement]]
+id = "proj_input"
+name = "proj_input"
+symbol = "proj_input ρ (v : τ) = v′"
+title = "projecting an argument on a region"
+group = "calls"
+rules = [
+  { name = "ProjInput-Ignore", fig = "10.4", page = 182, uses = [], sem = ["sharp"] },
+  { name = "ProjInput-Pair", fig = "10.4", page = 182, uses = ["proj_input"], sem = ["sharp"] },
+  { name = "ProjInput-Shared", fig = "10.4", page = 182, uses = [], sem = ["sharp"] },
+  { name = "ProjInput-Mut", fig = "10.4", page = 182, uses = [], sem = ["sharp"] },
+]
+
+[[judgement]]
+id = "proj_output"
+name = "proj_output"
+symbol = "proj_output ρ⃗ τ = (v, A⃗(ρ))"
+title = "projecting a result type on the regions"
+group = "calls"
+rules = [
+  { name = "ProjOutput-Symbolic", fig = "10.5", page = 182, uses = [], sem = ["sharp"] },
+  { name = "ProjOutput-Pair", fig = "10.5", page = 182, uses = ["proj_output"], sem = ["sharp"] },
+  { name = "ProjOutput-Shared", fig = "10.5", page = 182, uses = [], sem = ["sharp"] },
+  { name = "ProjOutput-Mut", fig = "10.5", page = 182, uses = [], sem = ["sharp"] },
+]
+
+# -------------------------------------------------------------- refinement
+
+[[judgement]]
+id = "le"
+name = "refinement"
+symbol = "Ω ≤ Ω′"
+title = "refinement of LLBC+ states"
+group = "refinement"
+rules = [
+  { name = "Le-ToSymbolic", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-ToAbs", fig = "11.8", page = 205, uses = ["to_abs"], sem = ["sharp", "plus"] },
+  { name = "Le-MoveValue", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-ClearAbs", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-MergeAbs", fig = "11.8", page = 205, uses = ["merge"], sem = ["sharp", "plus"] },
+  { name = "Le-Fresh-MutLoan", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-Fresh-SharedLoan", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-Reborrow-MutBorrow", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-Abs-ClearValue", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-Fresh-SharedBorrow", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-Reborrow-SharedLoan", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-Abs-End-SharedLoan", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-Abs-End-DupSharedBorrow", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-Reborrow-SharedBorrow", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-Abs-DeconstructPair", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-Abs-DeconstructSum", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-AnonValue", fig = "11.8", page = 205, uses = [], sem = ["sharp", "plus"] },
+  { name = "Le-Subst", fig = "11.4", page = 193, uses = [], only = "HLPL+", sem = ["plus"], note = "a rule of the HLPL+ refinement only; the LLBC+ refinement needs it too (LeRename)" },
+  { name = "Le-Reborrow-MutBorrow-Abs", fig = "11.9", page = 206, uses = [], sem = ["sharp", "plus"], derived = true },
+  { name = "Le-Reborrow-MutLoan-Abs", fig = "11.9", page = 206, uses = [], sem = ["sharp", "plus"], derived = true },
+  { name = "Le-Fresh-MutLoan-Abs", fig = "11.9", page = 206, uses = [], sem = ["sharp", "plus"], derived = true },
+  { name = "Le-DeconstructSharedLoans", fig = "11.9", page = 206, uses = [], sem = ["sharp", "plus"], derived = true },
+]
+
+[[judgement]]
+id = "to_abs"
+name = "to-abs"
+symbol = "⊢ v ≺ᵗᵒ⁻ᵃᵇˢ A⃗"
+title = "turning a value into region abstractions"
+group = "refinement"
+rules = [
+  { name = "ToAbs-Empty", fig = "11.10", page = 206, uses = [], sem = ["sharp", "plus"] },
+  { name = "ToAbs-Sum", fig = "11.10", page = 206, uses = ["to_abs"], sem = ["sharp", "plus"] },
+  { name = "ToAbs-Box", fig = "11.10", page = 206, uses = ["to_abs"], sem = ["sharp", "plus"], feature = "box" },
+  { name = "ToAbs-SharedBorrow", fig = "11.10", page = 206, uses = [], sem = ["sharp", "plus"] },
+  { name = "ToAbs-SharedLoan", fig = "11.10", page = 206, uses = [], sem = ["sharp", "plus"] },
+  { name = "ToAbs-MutBorrow", fig = "11.10", page = 206, uses = ["to_abs"], sem = ["sharp", "plus"] },
+  { name = "ToAbs-MutLoan", fig = "11.10", page = 206, uses = [], sem = ["sharp", "plus"] },
+  { name = "ToAbs-Pair", fig = "11.10", page = 206, uses = ["to_abs"], sem = ["sharp", "plus"] },
+]
+
+[[judgement]]
+id = "merge"
+name = "merge"
+symbol = "⊢ A₀ ⋈ A₁ = A"
+title = "merging two region abstractions"
+group = "refinement"
+rules = [
+  { name = "MergeAbs-Union", fig = "11.11", page = 207, uses = [], sem = ["sharp", "plus"] },
+  { name = "MergeAbs-Mut", fig = "11.11", page = 207, uses = ["merge"], sem = ["sharp", "plus"] },
+  { name = "MergeAbs-Shared", fig = "11.11", page = 207, uses = ["merge"], sem = ["sharp", "plus"] },
+]
+
+# --------------------------------------------------------- borrow checking
+
+[[judgement]]
+id = "borrow_checks"
+name = "borrow_checks"
+symbol = "borrow_checks (fn ⟨ρ⃗⟩ (x⃗ : τ⃗) (y⃗ : τ⃗) (x_ret : τ_ret) { s })"
+title = "the borrow-checking predicate for a function"
+group = "borrow_checking"
+rules = [
+  { name = "borrow_checks", fig = "11.12", page = 208, uses = ["init", "final", "stmt", "le"], sem = ["sharp"] },
+]
+
+[[judgement]]
+id = "init"
+name = "init"
+symbol = "init (ρ⃗, τ⃗) = (v⃗, A⃗(ρ))"
+title = "the entry state of a function"
+group = "borrow_checking"
+rules = [
+  { name = "Init", fig = "11.13", page = 209, uses = ["init_extern", "proj_output"], sem = ["sharp"] },
+]
+
+[[judgement]]
+id = "final"
+name = "final"
+symbol = "final (ρ⃗, τ⃗, τ) = (v, A⃗(ρ))"
+title = "the exit state of a function"
+group = "borrow_checking"
+rules = [
+  { name = "Final", fig = "11.13", page = 209, uses = ["init_extern", "proj_output"], sem = ["sharp"] },
+]
+
+[[judgement]]
+id = "init_extern"
+name = "init_extern"
+symbol = "init_extern ρ⃗ τ = A⃗(ρ)"
+title = "the external borrows of an argument"
+group = "borrow_checking"
+rules = [
+  { name = "InitExtern-Symbolic", fig = "11.14", page = 209, uses = [], sem = ["sharp"] },
+  { name = "InitExtern-Pair", fig = "11.14", page = 209, uses = ["init_extern"], sem = ["sharp"] },
+  { name = "InitExtern-Shared", fig = "11.14", page = 209, uses = [], sem = ["sharp"] },
+  { name = "InitExtern-Mut", fig = "11.14", page = 209, uses = [], sem = ["sharp"] },
+]
